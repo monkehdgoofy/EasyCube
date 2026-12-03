@@ -109,10 +109,25 @@
             </section>
         </div>
 
-        <section class="solver-card solver-solution-card" aria-labelledby="solution-title">
-            <h2 id="solution-title">Solution</h2>
-            <div class="solver-solution-output" id="solver-solution-output">Your solution moves will appear here.</div>
+        <section class="solver-card solver-3d-card" aria-labelledby="solver-3d-title">
+            <div class="solver-card-heading">
+                <div>
+                    <h2 id="solver-3d-title">3D cube</h2>
+                    <p>Drag the cube to rotate the view. Play the solution to watch each layer turn.</p>
+                </div>
+            </div>
+            <div class="solver-3d-view">
+                <canvas id="solver-3d-canvas" aria-label="Interactive three-dimensional Rubik's Cube"></canvas>
+            </div>
+            <div class="solver-3d-controls">
+                <button class="solver-action solver-primary" id="solver-3d-play" type="button" disabled>Play solution</button>
+                <button class="solver-action solver-secondary" id="solver-3d-step" type="button" disabled>Next move</button>
+                <button class="solver-action solver-secondary" id="solver-3d-restart" type="button" disabled>Restart</button>
+            </div>
+            <p class="solver-3d-status" id="solver-3d-status" role="status">Enter your cube colours, then choose Solve cube.</p>
+            <div class="solver-3d-notation" id="solver-3d-notation" aria-live="polite">Click the Solve Cube button to see the solution algorithm here.</div>
         </section>
     </main>
+    <script type="module" src="Easy_Cube_3D.js"></script>
 </body>
 </html>

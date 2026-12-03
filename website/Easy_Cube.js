@@ -64,7 +64,7 @@ if (extoolPages.includes(currentPage)) {
 }
 
 
-// SCRAMBLE GENERATOR
+
 
 function generateScramble(length = 20) {
     const moves = ["U", "D", "L", "R", "F", "B"];
@@ -92,7 +92,7 @@ function generateScramble(length = 20) {
 }
 
 
-// SCRAMBLE CUBE VISUALISER
+
 
 const cubeColors = {
     U: "#ffffff",
@@ -116,7 +116,7 @@ function resetCube() {
 }
 
 
-// Convert a sticker's face and position into 3D coordinates.
+
 
 function stickerPosition(face, row, col) {
     const x = col - 1;
@@ -395,6 +395,23 @@ if (scrambleButton) {
     let selectedColor = "U";
     let stickers = {};
 
+    
+    const solverFaceOrder = ["U", "R", "F", "D", "L", "B"];
+
+    function getFacelets() {
+        return solverFaceOrder
+            .map(face => (stickers[face] || Array(9).fill(face)).join(""))
+            .join("");
+    }
+
+    function notifyCubeChanged() {
+        window.dispatchEvent(new CustomEvent("easycube:stickers-updated", {
+            detail: { facelets: getFacelets() }
+        }));
+    }
+
+    window.easyCubeGetFacelets = getFacelets;
+
     const palette =
         document.getElementById("solver-palette");
 
@@ -430,6 +447,7 @@ if (scrambleButton) {
 
         renderPalette();
         renderStickers();
+        notifyCubeChanged();
 
         setMessage(
             "Cube reset. Match the colours on your physical cube."
@@ -560,6 +578,8 @@ if (scrambleButton) {
                             ": " +
                             colorByKey[selectedColor].name
                         );
+
+                        notifyCubeChanged();
                     });
                 }
 
@@ -626,23 +646,88 @@ if (scrambleButton) {
     }
 
 
-    if (solveButton) {
-        solveButton.addEventListener("click", () => {
+    let solverWorker = null;
+    let solverRequestPending = false;
+    let requestedFacelets = "";
 
-        // Check colours automatically
-            if (!checkColors()) {
+    function getSolverWorker() {
+        if (solverWorker) return solverWorker;
+
+        solverWorker = new Worker("./lib/solver-worker.js");
+        solverWorker.addEventListener("message", event => {
+            const data = event.data || {};
+
+            if (data.type === "status") {
+                setMessage(data.message || "Preparing solver…");
                 return;
             }
 
-        // Actual solver will run here
-            setMessage(
-                "Cube colours are valid. Solver is ready to run.",
-                "success"
-            );
+            solverRequestPending = false;
+            if (solveButton) {
+                solveButton.disabled = false;
+                solveButton.textContent = "Solve cube";
+            }
 
-            if (solution) {
-                solution.textContent =
-                    "The solving algorithm still needs to be connected.";
+            if (data.type === "error") {
+                setMessage(data.message || "The cube could not be solved.", "error");
+                if (solution) solution.textContent = "No solution was generated.";
+                return;
+            }
+
+            if (data.type === "result") {
+                const facelets = getFacelets();
+
+                if (facelets !== requestedFacelets) {
+                    setMessage("The cube was changed while it was solving. Press Solve cube again.", "error");
+                    return;
+                }
+
+                const moves = (data.solution || "").trim();
+
+                if (solution) {
+                    solution.textContent = moves || "This cube is already solved.";
+                }
+
+                setMessage(
+                    moves ? "Solution found! Use the 3D controls to watch it." : "This cube is already solved.",
+                    "success"
+                );
+
+                window.dispatchEvent(new CustomEvent("easycube:solution", {
+                    detail: { solution: moves, facelets }
+                }));
+            }
+        });
+
+        solverWorker.addEventListener("error", () => {
+            solverRequestPending = false;
+            if (solveButton) {
+                solveButton.disabled = false;
+                solveButton.textContent = "Solve cube";
+            }
+            setMessage("The offline solver worker could not start. Check that lib/solver-worker.js exists.", "error");
+        });
+
+        return solverWorker;
+    }
+
+    if (solveButton) {
+        solveButton.addEventListener("click", () => {
+            if (solverRequestPending || !checkColors()) return;
+
+            solverRequestPending = true;
+            solveButton.disabled = true;
+            solveButton.textContent = "Solving…";
+            setMessage("Starting the offline solver…");
+
+            try {
+                requestedFacelets = getFacelets();
+                getSolverWorker().postMessage({ facelets: requestedFacelets });
+            } catch (error) {
+                solverRequestPending = false;
+                solveButton.disabled = false;
+                solveButton.textContent = "Solve cube";
+                setMessage("Could not start the solver: " + error.message, "error");
             }
         });
     }

@@ -348,7 +348,7 @@ button:hover{
 .solver-secondary { background: var(--line-clr); }
 .solver-primary { background: var(--accent-clr); border-color: var(--accent-clr); color: #fff; }
 .solver-action:hover { filter: brightness(1.12); }
-.solver-message { margin-top: 1rem; padding: .8rem; border-radius: .65rem; background: var(--secondary-text-clr); color: var(--text-clr); font-size: .9rem; line-height: 1.5; }
+.solver-message { margin-top: 1rem; padding: .8rem; border-radius: .65rem; background: #ffff0048; color: #ffff00; font-size: .9rem; line-height: 1.5; }
 .solver-message.is-error { background: #4a2b20; color: #ffd2b8; }
 .solver-message.is-success { background: #203d2b; color: #c8f5d6; }
 .solver-solution-card { margin-top: .1rem; }
@@ -370,4 +370,66 @@ button:hover{
     font-size: 13px;
     z-index: 9999;
     white-space: nowrap;
+}
+
+
+.solver-3d-view {
+    width: 100%;
+    height: clamp(280px, 42vw, 430px);
+    overflow: hidden;
+    border: 1px solid var(--line-clr);
+    border-radius: .8rem;
+    background: #020414;
+    touch-action: none;
+}
+#solver-3d-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+}
+#solver-3d-canvas:active { cursor: grabbing; }
+.solver-3d-controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .65rem;
+    margin-top: .85rem;
+}
+.solver-3d-controls .solver-action { margin: 0; }
+.solver-action:disabled {
+    cursor: not-allowed;
+    opacity: .48;
+    filter: none;
+}
+.solver-3d-status {
+    margin: .8rem 0 .5rem !important;
+    color: var(--secondary-text-clr);
+    font-size: .88rem;
+}
+.solver-3d-notation {
+    min-height: 48px;
+    padding: .8rem;
+    border: 1px dashed var(--line-clr);
+    border-radius: .65rem;
+    color: var(--secondary-text-clr);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+.solver-move-token {
+    display: inline-block;
+    margin: 0 .12rem;
+    padding: 0 .18rem;
+    border-radius: .25rem;
+    color: var(--secondary-text-clr);
+}
+.solver-move-token.done { color: var(--text-clr); }
+.solver-move-token.active {
+    color: #020414;
+    background: var(--accent-clr);
+    font-weight: 800;
+}
+@media (max-width: 520px) {
+    .solver-3d-controls { grid-template-columns: 1fr; }
 }
