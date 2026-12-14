@@ -735,3 +735,112 @@ if (scrambleButton) {
     resetInput();
 
 })();
+
+
+(() => {
+    const timerDisplay = document.getElementById("timer-display");
+
+    if (!timerDisplay) return;
+
+    let timerState = "idle";
+    let startTime = 0;
+    let elapsedTime = 0;
+    let animationFrame = null;
+
+    function formatTime(milliseconds) {
+        const totalCentiseconds = Math.floor(milliseconds / 10);
+
+        const minutes = Math.floor(totalCentiseconds / 6000);
+        const seconds = Math.floor((totalCentiseconds % 6000) / 100);
+        const centiseconds = totalCentiseconds % 100;
+
+        if (minutes > 0) {
+            return `${minutes}:${String(seconds).padStart(2, "0")}.${String(centiseconds).padStart(2, "0")}`;
+        }
+
+        return `${seconds}.${String(centiseconds).padStart(2, "0")}`;
+    }
+
+    function updateTimer() {
+        if (timerState !== "running") return;
+
+        elapsedTime = performance.now() - startTime;
+        timerDisplay.textContent = formatTime(elapsedTime);
+
+        animationFrame = requestAnimationFrame(updateTimer);
+    }
+
+    function startTimer() {
+        elapsedTime = 0;
+        startTime = performance.now();
+        timerState = "running";
+
+        timerDisplay.classList.remove("is-ready", "is-stopped");
+        timerDisplay.classList.add("is-running");
+
+        updateTimer();
+    }
+
+    function stopTimer() {
+        if (timerState !== "running") return;
+
+        elapsedTime = performance.now() - startTime;
+        timerState = "stopped";
+
+        cancelAnimationFrame(animationFrame);
+
+        timerDisplay.textContent = formatTime(elapsedTime);
+
+        timerDisplay.classList.remove("is-running", "is-ready");
+        timerDisplay.classList.add("is-stopped");
+    }
+
+    function isTyping(element) {
+        return (
+            element.tagName === "INPUT" ||
+            element.tagName === "TEXTAREA" ||
+            element.isContentEditable
+        );
+    }
+
+    document.addEventListener("keydown", function(event) {
+        if (event.code !== "Space") return;
+        if (isTyping(event.target)) return;
+
+        event.preventDefault();
+
+        if (event.repeat) return;
+
+        if (timerState === "running") {
+            stopTimer();
+            return;
+        }
+
+        if (timerState === "idle" || timerState === "stopped") {
+            timerState = "ready";
+            timerDisplay.textContent = "0.00";
+
+            timerDisplay.classList.remove("is-running", "is-stopped");
+            timerDisplay.classList.add("is-ready");
+        }
+    });
+
+    document.addEventListener("keyup", function(event) {
+        if (event.code !== "Space") return;
+        if (isTyping(event.target)) return;
+
+        event.preventDefault();
+
+        if (timerState === "ready") {
+            startTimer();
+        }
+    });
+
+    window.addEventListener("blur", function() {
+        if (timerState === "ready") {
+            timerState = "idle";
+            timerDisplay.textContent = "0.00";
+            timerDisplay.classList.remove("is-ready");
+        }
+    });
+})();

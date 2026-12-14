@@ -502,3 +502,36 @@ button:hover{
         justify-self: center;
     }
 }
+
+
+.timer-display {
+    width: 100%;
+    font-size: clamp(70px, 10vw, 130px);
+    font-weight: 700;
+    text-align: center;
+    color: var(--text-clr);
+    margin: 20px 0;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.15s ease;
+}
+
+.timer-display.is-ready {
+    color: #26ae00;
+}
+
+.timer-display.is-running {
+    color: var(--text-clr);
+}
+
+.timer-display.is-stopped {
+    color: var(--accent-clr);
+}
+
+@font-face {
+    font-family: 'DSEG7';
+    src: url('fonts/DSEG7Classic-Bold.ttf') format('truetype');
+}
+
+.timer-display {
+    font-family: 'DSEG7', monospace;
+}
