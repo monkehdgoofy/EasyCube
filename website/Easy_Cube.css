@@ -160,7 +160,8 @@ body {
 }
 
 #sidebar a:hover svg,
-#sidebar .dropdown-btn:hover svg {
+#sidebar .dropdown-btn:hover svg,
+#toggle-btn:hover svg {
     fill: var(--base-clr);
 }
 
@@ -534,4 +535,30 @@ button:hover{
 
 .timer-display {
     font-family: 'DSEG7', monospace;
+}
+
+
+.diagram-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    width: 100%;
+}
+
+.diagram-container figure {
+    margin: 0;
+    text-align: center;
+}
+
+.diagram-container img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.diagram-container figcaption {
+    margin-top: 15px;
+    color: var(--text-clr);
+    font-size: 18px;
+    line-height: 1.5;
 }
