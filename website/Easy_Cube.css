@@ -188,6 +188,12 @@ main p{
   h2, p { margin-top: 1em }
 }
 
+main ul,
+main ol,
+main li {
+    color: var(--secondary-text-clr);
+}
+
 .button{
   background-color: var(--line-clr);
   color: var(--text-clr);
